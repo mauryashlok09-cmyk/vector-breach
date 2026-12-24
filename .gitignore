@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+highscore.json
+.venv/
+__pycache__/
+*.pyc
