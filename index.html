@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="VECTOR BREACH — Fast-paced neon vector roguelike arena survival game playable on mobile and desktop." />
+  <title>VECTOR BREACH — Neon Vector Arena Survival</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+    <!-- Portrait hint pill (shown subtly on narrow portrait touch screens during play) -->
+    <div id="rotateHint" aria-hidden="true">ROTATE FOR WIDER VIEW</div>
+
+    <!-- Mobile / Touch overlay (automatically shown on touch devices during active play) -->
+    <div id="touchHud" class="hidden" aria-hidden="true">
+      <div id="touchTopBar">
+        <button id="btnAuto" class="touch-pill active" type="button" aria-label="Toggle auto-fire">AUTO</button>
+        <button id="btnSfx" class="touch-pill" type="button" aria-label="Toggle sound effects">SFX</button>
+        <button id="btnMusic" class="touch-pill" type="button" aria-label="Toggle music">BGM</button>
+        <button id="btnPause" class="touch-pill" type="button" aria-label="Pause game">II</button>
+      </div>
+
+      <!-- Left floating virtual joystick zone -->
+      <div id="joyZone">
+        <div id="joyBase">
+          <div id="joyRing"></div>
+          <div id="joyKnob"></div>
+        </div>
+      </div>
+
+      <!-- Right thumb action cluster -->
+      <div id="touchActions">
+        <button id="btnEmp" class="action-btn emp-btn ready" type="button" aria-label="EMP Blast">
+          <svg viewBox="0 0 64 64" class="ring-svg" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" class="ring-track"></circle>
+            <circle cx="32" cy="32" r="28" class="ring-fill" id="empRing"></circle>
+          </svg>
+          <span>EMP</span>
+        </button>
+        <button id="btnDash" class="action-btn dash-btn ready" type="button" aria-label="Phase Dash">
+          <svg viewBox="0 0 64 64" class="ring-svg" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" class="ring-track"></circle>
+            <circle cx="32" cy="32" r="28" class="ring-fill" id="dashRing"></circle>
+          </svg>
+          <span>DASH</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-dependency modular scripts (works over both file:// and http://) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/vfx.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
