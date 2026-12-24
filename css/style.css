@@ -1,0 +1,305 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: radial-gradient(ellipse at center, #0a1024 0%, #050710 68%, #020308 100%);
+  color: #f2f7ff;
+  font-family: "Cascadia Mono", "Consolas", "JetBrains Mono", "Segoe UI", ui-monospace, monospace;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: calc(100dvh * 16 / 9);
+  max-height: calc(100vw * 9 / 16);
+  background: #060811;
+  box-shadow:
+    0 0 60px rgba(40, 238, 255, 0.08),
+    0 0 120px rgba(0, 0, 0, 0.85);
+  touch-action: none;
+}
+
+/* On portrait mobile screens keep canvas upper-mid so thumbs rest in clean space below */
+@media (max-aspect-ratio: 10/11) and (pointer: coarse) {
+  #stage {
+    align-items: flex-start;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  #gameCanvas {
+    margin-top: 52px;
+  }
+}
+
+#gameCanvas.playing {
+  cursor: none;
+}
+
+#gameCanvas.pointer {
+  cursor: pointer;
+}
+
+/* --- Subtle Rotate Hint (portrait phones only) --- */
+#rotateHint {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(137, 160, 199, 0.65);
+  pointer-events: none;
+  display: none;
+  z-index: 25;
+}
+
+@media (max-aspect-ratio: 10/11) and (pointer: coarse) {
+  #rotateHint {
+    display: block;
+  }
+}
+
+/* --- Touch Controls Layer --- */
+#touchHud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  touch-action: none;
+}
+
+#touchHud.hidden {
+  display: none;
+}
+
+#touchTopBar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 30;
+}
+
+.touch-pill {
+  appearance: none;
+  border: 1px solid rgba(137, 160, 199, 0.45);
+  background: rgba(10, 16, 32, 0.72);
+  color: #89a0c7;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 11px;
+  min-width: 42px;
+  min-height: 36px;
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.touch-pill.active {
+  border-color: #30ffc6;
+  color: #30ffc6;
+  background: rgba(48, 255, 198, 0.12);
+}
+
+.touch-pill.muted {
+  border-color: rgba(64, 81, 115, 0.55);
+  color: #51658c;
+}
+
+/* Left floating virtual joystick zone */
+#joyZone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 48vw;
+  height: 56dvh;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#joyBase {
+  position: absolute;
+  left: max(28px, calc(env(safe-area-inset-left) + 22px));
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: rgba(8, 18, 36, 0.34);
+  border: 2px solid rgba(40, 238, 255, 0.34);
+  box-shadow: 0 0 22px rgba(40, 238, 255, 0.12) inset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(0, 0);
+  transition: opacity 0.15s ease;
+  opacity: 0.68;
+  pointer-events: none;
+}
+
+#joyBase.active {
+  opacity: 0.96;
+  border-color: rgba(125, 247, 255, 0.85);
+  box-shadow:
+    0 0 24px rgba(40, 238, 255, 0.25),
+    0 0 20px rgba(40, 238, 255, 0.18) inset;
+}
+
+#joyRing {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(40, 238, 255, 0.26);
+}
+
+#joyKnob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, rgba(200, 252, 255, 0.9), rgba(40, 238, 255, 0.52) 60%, rgba(12, 42, 68, 0.65));
+  border: 2px solid #7df7ff;
+  box-shadow: 0 0 18px rgba(40, 238, 255, 0.45);
+  transform: translate(0, 0);
+}
+
+/* Right thumb action buttons */
+#touchActions {
+  position: fixed;
+  right: max(22px, calc(env(safe-area-inset-right) + 18px));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px));
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.action-btn {
+  position: relative;
+  appearance: none;
+  border: none;
+  background: rgba(10, 18, 36, 0.56);
+  color: #f2f7ff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.action-btn:active,
+.action-btn.pressed {
+  transform: scale(0.92);
+}
+
+.dash-btn {
+  width: 82px;
+  height: 82px;
+  color: #7df7ff;
+  box-shadow: 0 0 18px rgba(40, 238, 255, 0.16);
+}
+
+.emp-btn {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 18px;
+  color: #b25cff;
+}
+
+.emp-btn.ready {
+  color: #ffe05c;
+  box-shadow: 0 0 24px rgba(255, 188, 48, 0.35);
+  animation: empPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes empPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 188, 48, 0.28); }
+  50% { box-shadow: 0 0 30px rgba(255, 224, 92, 0.65); }
+}
+
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(137, 160, 199, 0.22);
+  stroke-width: 3.5;
+}
+
+.ring-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 175.93;
+  stroke-dashoffset: 0;
+}
+
+.dash-btn .ring-fill {
+  stroke: #28eeff;
+}
+
+.emp-btn .ring-fill {
+  stroke: #b25cff;
+}
+
+.emp-btn.ready .ring-fill {
+  stroke: #ffbc30;
+}
+
+.action-btn:not(.ready) span {
+  opacity: 0.55;
+}
+
+@media (max-height: 440px) {
+  #joyBase { width: 96px; height: 96px; left: max(18px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  #joyKnob { width: 38px; height: 38px; }
+  .dash-btn { width: 70px; height: 70px; }
+  .emp-btn { width: 62px; height: 62px; margin-bottom: 12px; }
+  #touchActions { right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); gap: 12px; }
+}
